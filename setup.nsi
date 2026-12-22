@@ -1,14 +1,14 @@
 Unicode true
 !include "MUI2.nsh"
 Name "Genshin Paisitioning App"
-OutFile "dist/Genshin-Paisitioning-Setup-1.0.0.exe"
+OutFile "dist/Genshin-Paisitioning-Setup-1.0.1.exe"
 InstallDir "$LOCALAPPDATA\genshin-paisitioning"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.0.1.0"
 VIAddVersionKey "ProductName" "Genshin Paisitioning App Installer"
 VIAddVersionKey "FileDescription" "Per-user offline installer"
-VIAddVersionKey "FileVersion" "1.0.0"
+VIAddVersionKey "FileVersion" "1.0.1"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchApp
@@ -35,6 +35,12 @@ Section "Install"
   SetOverwrite off
   File "payload/cache/*"
   SetOutPath "$INSTDIR"
+  SetOverwrite on
+  IfFileExists "$INSTDIR\config.json" 0 config_ready
+  ClearErrors
+  CopyFiles /SILENT "$INSTDIR\config.json" "$INSTDIR\config.pre-1.0.1.bak.json"
+  IfErrors install_failed
+config_ready:
   File "payload/config.json"
   SetOverwrite on
   WriteRegStr HKCU "Software\Classes\genshin-paisitioning" "" "URL: genshin-paisitioning Protocol"
@@ -44,7 +50,7 @@ Section "Install"
   WriteRegStr HKCU "Software\Classes\genshin-paisitioning\shell\open\command" "" '$\"$INSTDIR\genshin_paisitioning_app.exe$\" $\"%1$\"'
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GenshinPaisitioningPacuri" "DisplayName" "Genshin Paisitioning App"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GenshinPaisitioningPacuri" "DisplayVersion" "1.0.0 (App 1.2.2)"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GenshinPaisitioningPacuri" "DisplayVersion" "1.0.1 (App 1.2.2)"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GenshinPaisitioningPacuri" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GenshinPaisitioningPacuri" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GenshinPaisitioningPacuri" "NoModify" 1
